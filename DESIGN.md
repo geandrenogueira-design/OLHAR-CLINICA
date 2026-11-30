@@ -47,6 +47,7 @@ Modo "conforto" ativado por padrão (classe `conforto` no `<html>`). WCAG AA. Mo
 - 2026-11-18 — Login v2 aplicado no app (`index.html`, build v46; service worker v34; Outfit local em `/fonts`) — aprovado por Geandré para a `main`.
 - 2026-11-18 — Cartão de perfil sem animação de subida no hover; só a borda escurece — movimento só onde ajuda.
 - 2026-11-30 — Ícones passam de Phosphor Bold (fonte via CDN) para Phosphor Regular em SVG embutido; emoji e glifos usados como ícone (estados vazios, avisos, editor de texto, botões de excluir/editar, tema, busca) trocados por Phosphor; prioridade do CRM vira marcador de cor; "Óticas Parceiras" ganha ícone próprio (aperto de mãos) — decisão de Geandré ("confio no seu bom gosto"). Build v47, service worker v35.
+- 2026-11-30 — Anti-slop (craft-unslop) na interface: subtítulos que repetiam o título, instruções óbvias, sobrancelhas, selo "AO VIVO" fixo e seta animada do painel TV, ícones decorativos em títulos de seção, travessões em textos de interface e "Dr." nos avisos de PIN saíram — pedido de Geandré ("passa um anti slop de novo"). Texto clínico, de segurança e documentos impressos ficaram como estavam, à espera da decisão dele. Build v48, service worker v36.
 
 ## Perguntas abertas
 - O que a tela nunca deve parecer? (o "nunca como" do clima)
