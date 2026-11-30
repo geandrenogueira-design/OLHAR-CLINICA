@@ -22,7 +22,7 @@ Fonte do design system: `index.html` › bloco `:root` (tokens `--pri`, `--o`, `
 Nome no app: Instituto do Olhar.
 Paleta da identidade: azul #1e2d68, marrom suave #c4966e, ciano #cde7f1, cinza #cfd5d9, branco.
 Símbolo: dial em C de Landolt. Assinatura verbal: "Cuidado humano para a sua visão". Tipografia da marca: Outfit.
-Ícones: Phosphor Bold (um só conjunto).
+Ícones: Phosphor Regular 2.1.1, só ele, em SVG embutido (sem CDN e sem fonte de ícones). Marcação: `<i class="ic-ph ph-NOME"></i>`; o script no `<head>` (dicionário `P`) desenha o SVG. Ícone novo precisa entrar no dicionário, senão o console avisa "Ícone Phosphor ausente". Emoji não é ícone no app.
 
 ## Referências
 - (nenhuma informada — Perguntas abertas)
@@ -46,6 +46,7 @@ Modo "conforto" ativado por padrão (classe `conforto` no `<html>`). WCAG AA. Mo
 - 2026-11-18 — Paleta única: `--io-navy/--io-gold/--io-sky` passam a #1e2d68/#c4966e/#cde7f1 (iguais a `--pri/--gold/--cyan`), `--io-navy-dark` = #152150 (= `--prid`), theme-color #1e2d68 — decisão de Geandré ("a nova cor"); afeta login, logo da barra lateral, títulos de página no tema claro e tela de chamada.
 - 2026-11-18 — Login v2 aplicado no app (`index.html`, build v46; service worker v34; Outfit local em `/fonts`) — aprovado por Geandré para a `main`.
 - 2026-11-18 — Cartão de perfil sem animação de subida no hover; só a borda escurece — movimento só onde ajuda.
+- 2026-11-30 — Ícones passam de Phosphor Bold (fonte via CDN) para Phosphor Regular em SVG embutido; emoji e glifos usados como ícone (estados vazios, avisos, editor de texto, botões de excluir/editar, tema, busca) trocados por Phosphor; prioridade do CRM vira marcador de cor; "Óticas Parceiras" ganha ícone próprio (aperto de mãos) — decisão de Geandré ("confio no seu bom gosto"). Build v47, service worker v35.
 
 ## Perguntas abertas
 - O que a tela nunca deve parecer? (o "nunca como" do clima)
