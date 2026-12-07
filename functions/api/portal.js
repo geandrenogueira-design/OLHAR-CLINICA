@@ -30,7 +30,10 @@
 // ==========================================================================
 
 const COOKIE = 'olhar_portal_sess';
-const SESSION_MS = 8 * 60 * 60 * 1000;         // 8 horas
+// 30 dias. Com 8 horas a ótica era jogada para a tela de login todo dia, e a
+// lista vazia de antes do login parecia "as receitas sumiram". O cookie é
+// HttpOnly e só vale neste site; a clínica ainda corta tudo trocando o PIN.
+const SESSION_MS = 30 * 24 * 60 * 60 * 1000;   // 30 dias
 // SEM R2: o PDF vira base64 dentro de uma linha do D1, que tem um teto prático
 // de ~1 MB por linha (bem abaixo do limite absoluto do SQLite, por segurança).
 // Base64 infla o tamanho em ~33%, então o teto do PDF ORIGINAL fica bem menor

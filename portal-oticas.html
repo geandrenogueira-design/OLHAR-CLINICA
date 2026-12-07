@@ -242,10 +242,10 @@ function renderDocs(){
     `).join('');
 }
 
-async function loadDocs(){
+async function loadDocs(silent){
   const list = document.getElementById('docsList');
   const count = document.getElementById('docsCount');
-  list.innerHTML = '<div class="empty">Carregando…</div>';
+  if (silent !== true) list.innerHTML = '<div class="empty">Carregando…</div>';
   try {
     const r = await api('list');
     document.getElementById('whoName').textContent = r.opticaName || '';
@@ -260,15 +260,31 @@ async function loadDocs(){
     renderFilters();
     renderDocs();
   } catch (e) {
-    if (e.status === 401) { location.reload(); return; }
+    if (e.status === 401) { sessionEnded(); return; }
     list.innerHTML = '<div class="msg err">'+h(e.message)+'</div>';
     count.textContent = '';
   }
 }
 
-// Abre em nova aba fazendo POST para /api/portal (não conseguimos usar <a href>
-// porque a rota é POST). Estratégia: POST via fetch → blob → objectURL → open.
+// Abre o PDF em outra aba. A aba é aberta ANTES do download (ainda dentro do
+// toque), porque celulares bloqueiam janela aberta depois de um await. O link
+// temporário do PDF fica válido enquanto o portal estiver aberto — antes ele
+// era apagado em 60 s e a aba do PDF ficava em branco ao voltar para ela.
+const pdfUrls = [];
+window.addEventListener('pagehide', () => pdfUrls.forEach(u => URL.revokeObjectURL(u)));
+
+function sessionEnded(){
+  document.getElementById('docsArea').style.display = 'none';
+  document.getElementById('loginArea').style.display = 'block';
+  document.getElementById('logoutBtn').style.display = 'none';
+  msg(document.getElementById('loginMsg'), 'Sua sessão terminou. Entre de novo: os documentos continuam salvos.', 'wn');
+  document.getElementById('username').focus();
+}
+
 async function openDoc(id, fileName){
+  let w = null;
+  try { w = window.open('', '_blank'); } catch(e) {}
+  if (w) { try { w.document.write('<p style="font-family:sans-serif;padding:24px;color:#1e2d68">Abrindo documento…</p>'); } catch(e) {} }
   try {
     const r = await fetch(API, {
       method:'POST', credentials:'same-origin', cache:'no-store',
@@ -276,24 +292,26 @@ async function openDoc(id, fileName){
       body: JSON.stringify({action:'view', id})
     });
     if (!r.ok) {
-      if (r.status === 401) { alert('Sessão expirou. Faça login novamente.'); location.reload(); return; }
-      let msg = 'Erro '+r.status;
-      try { const j = await r.json(); msg = j.error||msg; } catch(e){}
-      alert(msg); return;
+      if (w) w.close();
+      if (r.status === 401) { sessionEnded(); return; }
+      let m = 'Erro '+r.status;
+      try { const j = await r.json(); m = j.error||m; } catch(e){}
+      alert(m); return;
     }
     const blob = await r.blob();
     const url = URL.createObjectURL(blob);
-    const w = window.open(url, '_blank');
-    // fallback: se o popup foi bloqueado, força download
-    if (!w) {
+    pdfUrls.push(url);
+    if (w) { w.location.href = url; }
+    else {
+      // sem aba nova (bloqueada): baixa o arquivo
       const a = document.createElement('a');
       a.href = url; a.download = fileName || 'documento.pdf';
       document.body.appendChild(a); a.click(); a.remove();
     }
-    setTimeout(()=>URL.revokeObjectURL(url), 60000);
-    // recarrega em 800ms para atualizar o badge para "visualizado"
-    setTimeout(loadDocs, 800);
+    // atualiza o selo para "visualizado"
+    setTimeout(() => loadDocs(true), 800);
   } catch (e) {
+    if (w) w.close();
     alert('Não foi possível abrir: '+e.message);
   }
 }
