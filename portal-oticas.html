@@ -132,6 +132,7 @@ a:hover{text-decoration:underline}
       </div>
       <button onclick="loadDocs()" style="background:transparent;color:var(--navy);font-weight:600;font-size:13px">Atualizar</button>
     </div>
+    <input id="docsSearch" type="search" placeholder="Buscar pelo nome do paciente" oninput="renderDocs()" autocomplete="off" style="display:none;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;margin-bottom:12px;background:var(--card)">
     <div class="filters" id="docsFilters" style="display:none"></div>
     <div class="list" id="docsList"></div>
     <p class="foot">
@@ -212,8 +213,12 @@ function setFilter(id){ docFilter = id; renderFilters(); renderDocs(); }
 function renderDocs(){
   const list = document.getElementById('docsList');
   const count = document.getElementById('docsCount');
-  const docs = docFilter ? allDocs.filter(d => (d.docType||'rx') === docFilter) : allDocs;
-  count.textContent = docs.length + (docs.length===1?' documento':' documentos');
+  const norm = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const q = norm((document.getElementById('docsSearch')||{}).value).trim();
+  let docs = docFilter ? allDocs.filter(d => (d.docType||'rx') === docFilter) : allDocs;
+  if (q) docs = docs.filter(d => norm(d.patientName).includes(q) || norm(d.title).includes(q));
+  count.textContent = docs.length + (docs.length===1?' documento':' documentos') + (q ? ' encontrados' : '');
+  if (q && !docs.length) { list.innerHTML = '<div class="empty">Nenhum documento para esta busca.</div>'; return; }
   list.innerHTML = docs.map(d => `
       <article class="doc">
         <div>
@@ -251,6 +256,7 @@ async function loadDocs(){
       count.textContent = '';
       return;
     }
+    document.getElementById('docsSearch').style.display = allDocs.length > 8 ? 'block' : 'none';
     renderFilters();
     renderDocs();
   } catch (e) {

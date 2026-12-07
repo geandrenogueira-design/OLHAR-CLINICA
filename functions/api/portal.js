@@ -37,6 +37,10 @@ const SESSION_MS = 8 * 60 * 60 * 1000;         // 8 horas
 // que os antigos 3 MB — 700 KB de PDF vira ~933 KB em base64, com folga.
 // Receitas A5 típicas ficam entre 30-80 KB, então isso sobra muito.
 const MAX_PDF_BYTES = 700 * 1024;              // 700 KB por PDF (vira ~933 KB em base64 no D1)
+// Listas sem corte prático: antes a ótica via só os 200 últimos e o Histórico
+// da clínica só os 100 últimos, e os mais antigos "sumiam" conforme chegavam novos.
+// A consulta não traz o pdfData, então mesmo milhares de linhas são leves.
+const MAX_LIST = 5000;
 const MAX_FAILED_ATTEMPTS = 5;
 const BLOCK_MS_STEPS = [                       // bloqueio progressivo
   15 * 60 * 1000,    // 5º erro:  15min
@@ -301,7 +305,7 @@ async function actionRevoke(env, body, ip) {
 
 async function actionClinicList(env, body) {
   const { externalId, limit } = body;
-  const cap = Math.min(Math.max(parseInt(limit) || 100, 1), 500);
+  const cap = Math.min(Math.max(parseInt(limit) || MAX_LIST, 1), MAX_LIST);
   let rows;
   if (externalId) {
     const opt = await env.DB.prepare(`SELECT id, name FROM opticas WHERE externalId=?`).bind(externalId).first();
@@ -409,8 +413,8 @@ async function actionOpticaList(env, session) {
   const rows = await env.DB.prepare(
     `SELECT id, patientName, rxDate, fileName, fileSize, createdAt, viewedAt, viewCount, docType, title
      FROM documentos WHERE opticaId=? AND revokedAt IS NULL
-     ORDER BY createdAt DESC LIMIT 200`
-  ).bind(session.opticaId).all();
+     ORDER BY createdAt DESC LIMIT ?`
+  ).bind(session.opticaId, MAX_LIST).all();
   const documents = (rows.results || []).map(r => ({
     id: r.id, patientName: r.patientName, rxDate: r.rxDate,
     fileName: r.fileName, fileSize: r.fileSize,
