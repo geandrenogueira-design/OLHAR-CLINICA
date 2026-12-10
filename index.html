@@ -5966,7 +5966,7 @@ if ('serviceWorker' in navigator) {
 /* Selo de versão — confirma visualmente qual build está carregada (some na impressão) */
 (function(){
   try{
-    var BUILD='Olhar v50 · IndexedDB';
+    var BUILD='Olhar v51 · IndexedDB';
     var st=document.createElement('style');
     st.textContent='#olharBuild{position:fixed;left:10px;bottom:6px;z-index:99999;font:700 11px/1.2 system-ui,-apple-system,sans-serif;color:#0C0C0C;background:#b8f04a;border:1px solid #2a2a2a;border-radius:8px;padding:3px 9px;opacity:.9;pointer-events:none;letter-spacing:.2px}@media print{#olharBuild{display:none!important}}';
     (document.head||document.documentElement).appendChild(st);
@@ -11362,7 +11362,8 @@ html[data-theme] #loginScreen.lg2::before,html[data-theme] #loginScreen.lg2::aft
 (function(){
   var IDS={mp_d:1,pr_dn:1,docNasc:1,p_nasc:1};
   function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-  function limitar(e){e.min='1900-01-01';e.max=hoje()}
+  /* só grava se mudou: regravar min/max durante a digitação zera o ano no navegador */
+  function limitar(e){var h=hoje();if(e.min!=='1900-01-01')e.min='1900-01-01';if(e.max!==h)e.max=h}
   function todos(){for(var id in IDS){var e=document.getElementById(id);if(e)limitar(e)}}
   function valida(v){return !v||(/^\d{4}-/.test(v)&&v>='1900-01-01'&&v<=hoje())}
   todos();
