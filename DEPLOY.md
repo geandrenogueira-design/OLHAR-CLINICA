@@ -258,3 +258,62 @@ ALTER TABLE documentos ADD COLUMN title TEXT;
 O botão **Enviar para ótica** da página Documentos gera o PDF no próprio
 navegador com duas bibliotecas carregadas sob demanda do cdnjs (html2canvas
 1.4.1 e jsPDF 2.5.1). Precisa de internet, como o próprio envio.
+
+---
+
+## Atualização — onda 2: equipe, registro de acessos, anexos e exames (build v51)
+
+Arquivos novos em `functions/api/`: `acessos.js` e `anexos.js`, ao lado de
+`portal.js` e `backup.js` (pasta exatamente `functions`, com "s").
+
+**Nada novo para configurar no Cloudflare.** Usam os mesmos bindings do Portal e
+do Backup (`DB` → `olhar_portal` e o secret `CLINIC_KEY`). As tabelas `acessos`,
+`anexos` e `anexo_chunks` são criadas sozinhas na primeira chamada.
+
+- **Registro de acessos** (`/api/acessos`): só acrescenta, não existe ação de
+  apagar. Vai para a nuvem quem fez o quê, quando e em qual aparelho, com o id
+  interno do paciente. Nome de paciente e conteúdo clínico não saem do aparelho.
+- **Anexos** (`/api/anexos`): o arquivo é cifrado no aparelho (AES-GCM 256) antes
+  de subir. A chave dos anexos fica dentro do banco cifrado e viaja com os
+  backups. "Remover" só esconde o anexo; o conteúdo continua guardado.
+
+Em cada aparelho, a chave da clínica precisa estar configurada (a mesma do Portal
+e do Backup). Sem ela, tudo funciona, mas fica só naquele aparelho.
+
+---
+
+## Atualização — onda 3: portal do paciente (build v52)
+
+Arquivos para subir (substituindo os antigos):
+
+- na raiz: `index.html`, `sw.js` (v40), `_headers`, `paciente.html`,
+  `termos.html`, `privacidade.html`
+- em `functions/api/`: `paciente.js` (novo), mais `acessos.js` e `anexos.js` da
+  onda 2, se ainda não subiram
+
+**Nada novo para configurar no Cloudflare.** `/api/paciente` usa os mesmos
+`DB` e `CLINIC_KEY`. As tabelas `pp_config`, `pp_links`, `pp_reservas` e
+`pp_limite` são criadas sozinhas.
+
+Para ligar: no sistema, **Portal do paciente → Configurar**, confira WhatsApp,
+endereço, horários e atendimentos liberados, marque **Portal do paciente ativo**
+e salve. Isso gera a chave de recebimento seguro (a parte privada fica no banco
+cifrado; só a pública vai para o Cloudflare) e publica os horários livres.
+
+Como funciona:
+
+- Cada link é pessoal, tem validade e o servidor guarda só o hash dele.
+- A página do paciente mostra primeiro nome, data, hora, tipo e endereço. Nada
+  clínico.
+- Pré-anamnese e aceite de proposta são cifrados no celular do paciente. O
+  Cloudflare guarda só texto cifrado.
+- Os horários publicados são blocos livres, sem nomes. Um horário pedido fica
+  reservado no servidor até a recepção confirmar ou recusar.
+- Um link nunca altera cadastro nem agenda sozinho: a recepção aceita ou recusa
+  em **Portal do paciente → Recebidos**. A única coisa automática é marcar como
+  "Confirmado" quando o paciente confirma a presença.
+- O sistema busca as respostas sozinho a cada minuto e meio.
+
+`termos.html` e `privacidade.html` usam o endereço "Galeria Mauro Lima, salas 105
+e 106 — Praça João Pessoa, 33" e o WhatsApp (87) 99936-0210. Se mudar algum dos
+dois, edite os arquivos. Vale pedir a um advogado que revise os textos.
